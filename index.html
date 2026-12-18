@@ -608,7 +608,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
 </section>
 </main>
 <div id="ovMap" style="display:none"><canvas id="ovCv"></canvas><div id="ovTop"><b>My maps on OpenStreetMap</b><button type="button" id="ovClose">Close</button></div><div id="ovZ"><button type="button" id="ovIn">+</button><button type="button" id="ovOut">&minus;</button></div><div id="ovAttr">&copy; OpenStreetMap contributors &middot; tap a map to open it</div></div>
-<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.11.20-137<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
+<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.11.20-138<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
 
 <div id="psv"><button id="psvClose" class="secondary">Close</button><button id="psvPrev" class="secondary" aria-label="Previous">&#8249;</button><img id="psvImg" alt=""><div id="psvCap"></div><div id="psvBtns"></div><button id="psvNext" class="secondary" aria-label="Next">&#8250;</button></div>
 <div id="mp"><div class="mpTop"><button id="mpCancel" class="secondary">Cancel</button><button id="mpDraw" class="secondary">Draw on it</button><button id="mpUse">Use this picture</button></div><div id="mpStage"><canvas id="mpCv"></canvas><div id="mpMsg"></div></div><div class="mpRow"><button id="mpA32" class="small secondary on">Wide</button><button id="mpA11" class="small secondary">Square</button><button id="mpA23" class="small secondary">Tall</button><label class="sl" style="flex:1;min-width:150px">Area across: <b id="mpW">500 m</b><input id="mpR" type="range" min="50" max="3000" step="50" value="500"></label></div><p class="muted" style="margin:2px 2px 0">Drag the map to move the area. Slide to make the area bigger or smaller.</p></div>
@@ -625,6 +625,13 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
 const ERRLOG=[];
 addEventListener("error",e=>{ERRLOG.push((e.message||"error")+(e.lineno?" @"+e.lineno:""));if(ERRLOG.length>10)ERRLOG.shift();});
 addEventListener("unhandledrejection",e=>{const r=e.reason;ERRLOG.push("promise: "+(r&&r.message?r.message:r));if(ERRLOG.length>10)ERRLOG.shift();});
+function __crumb(t){try{sessionStorage.setItem("pscCrumb",t+" @"+new Date().toTimeString().slice(0,8));}catch(e){}}
+window.__crumb=__crumb;
+function __saveErr(){try{localStorage.setItem("pscErrs",JSON.stringify(ERRLOG.slice(-10).map(x=>x+" ["+new Date().toTimeString().slice(0,5)+"]")));}catch(e){}}
+addEventListener("error",__saveErr);addEventListener("unhandledrejection",__saveErr);
+try{const al=sessionStorage.getItem("pscAlive");if(al==="1"){localStorage.setItem("pscLastCrash",JSON.stringify({t:Date.now(),k:al,c:sessionStorage.getItem("pscCrumb")||"unknown"}));window.__crashK=al;}sessionStorage.setItem("pscAlive","1");}catch(e){}
+addEventListener("pagehide",()=>{try{sessionStorage.setItem("pscAlive","0");}catch(e){}});
+document.addEventListener("visibilitychange",()=>{try{sessionStorage.setItem("pscAlive",document.hidden?"0":"1");}catch(e){}});
 
 "use strict";
 const $=id=>document.getElementById(id);
@@ -1157,7 +1164,7 @@ async function renderNow(){
  if(vw*vh*k*k>pxCap)k=Math.sqrt(pxCap/(vw*vh));
  const W=Math.max(1,Math.round(vw*k)),H=Math.max(1,Math.round(vh*k));
  const s=view.zoom*k,vx=view.x,vy=view.y,vz=view.zoom;
- $("renderChip").style.display="block";
+ $("renderChip").style.display="block";__crumb("drawing the map, zoom "+view.zoom.toFixed(2)+", "+W+"x"+H);
  try{sessionStorage.setItem("pscRender",String(pxCap));}catch(e){}
  workIdx^=1;const wc=workCs[workIdx];wc.width=W;wc.height=H;
  const wctx=wc.getContext("2d");
@@ -1175,7 +1182,7 @@ async function renderNow(){
   try{sessionStorage.removeItem("pscRender");}catch(e){}
   if(src.warm&&!src.needLive(s)&&src.vecS&&s>src.vecS*0.4){setTimeout(()=>{try{src.warm();}catch(e){}},400);}
   if(src.renderLive&&src.needLive&&src.needLive(s)){
-   $("renderChip").textContent="Sharpening...";$("renderChip").style.display="block";
+   $("renderChip").textContent="Sharpening...";$("renderChip").style.display="block";__crumb("extra-sharp drawing, "+W+"x"+H);
    try{sessionStorage.setItem("pscLiveRender","1");}catch(e){}
    try{
     wctx.setTransform(1,0,0,1,0,0);wctx.clearRect(0,0,W,H);
@@ -2364,7 +2371,9 @@ function makeTileRender(meta){
   return true;
  };
  let warmed=false;
- const warm=async()=>{if(warmed||live&&live.ops)return;warmed=true;try{const pg=await ensureLive();if(pg&&live&&!live.ops){live.ops=1;await pg.getOperatorList();}}catch(e){}};
+ const warm=async()=>{if(warmed||live&&live.ops||!liveEnabled())return;warmed=true;let fl=false;
+  try{if(sessionStorage.getItem("pscLiveRender")!=="1"){sessionStorage.setItem("pscLiveRender","1");fl=true;}__crumb("opening the PDF for extra-sharp");const pg=await ensureLive();if(pg&&live&&!live.ops){live.ops=1;await pg.getOperatorList();}}catch(e){}
+  finally{if(fl){try{sessionStorage.removeItem("pscLiveRender");}catch(e){}}}};
  const render=(ctx,s,x,y,W,H,setTask)=>draw(ctx,s,x,y,W,H,setTask,false);
  render.warm=warm;
  render.live=(ctx,s,x,y,W,H,setTask)=>draw(ctx,s,x,y,W,H,setTask,true);
@@ -2508,6 +2517,7 @@ async function runDiag(){
  add(null,"Maps in list",String(pdfFiles.length)+(pdfFiles.length?" ("+pdfFiles.map(p=>fmtMB(p.size)).join(", ")+")":""));
  add(null,"Drawing detail limit",(pxCap/1e6).toFixed(1)+" megapixels");
  add(ERRLOG.length?false:true,"Recent errors",ERRLOG.length?ERRLOG.slice(-4).join(" | "):"none");
+ try{const lc=JSON.parse(localStorage.getItem("pscLastCrash")||"null");if(lc)add(false,"Last crash",new Date(lc.t).toLocaleString()+", doing: "+lc.c);else add(true,"Last crash","none recorded");const se=JSON.parse(localStorage.getItem("pscErrs")||"[]");if(se.length)add(null,"Saved errors",se.slice(-4).join(" | "));}catch(e){}
  L.push("","Done.");out.textContent=L.join("\n");
 }
 $("diagRun").onclick=runDiag;
@@ -3210,6 +3220,10 @@ $("exportGpx").onclick=async()=>exportGeo("gpx",await allRecords(),"psc-field-ma
 $("exportKml").onclick=async()=>exportGeo("kml",await allRecords(),"psc-field-maps");
 
 /* ---------- start ---------- */
+try{if(window.__crashK==="1"&&!sessionStorage.getItem("pscRender")&&sessionStorage.getItem("pscLiveRender")!=="1"){
+ const lc=JSON.parse(localStorage.getItem("pscLastCrash")||"{}"),what=lc.c||"unknown",heavy=/^(drawing|opening|extra)/.test(what);
+ if(heavy){sessionStorage.setItem("pscNoLive","1");sessionStorage.setItem("pscNoLiveT",String(Date.now()));const lv=[800000,1400000,2000000,2500000,3600000],low=lv.filter(x=>x<pxCap).pop()||lv[0];pxCap=low;sessionStorage.setItem("pscCap",String(low));sessionStorage.setItem("pscCapT",String(Date.now()));}
+ setTimeout(()=>{try{hereToast("The app closed unexpectedly while: "+what+"."+(heavy?" Map detail is lowered for 20 minutes.":""),null,14000);}catch(e){}},900);}}catch(e){}
 try{
  const crashed=parseInt(sessionStorage.getItem("pscRender")||"",10);
  if(crashed){
@@ -6335,6 +6349,7 @@ function ctlSum(){const el=$("plCtlSum");if(!el)return;const g=ctlGeom();if(!g){
  h+='<div class="msg"><b>Square check:</b> both diagonals of one square must read '+f1(dg,1)+' m. <b>Squaring each line on the baseline:</b> 60 m along the baseline, 80 m along the new line, 100 m across.'+(g.rows.some(r=>r.j0>0||r.j1<0)?'<br><span style="color:#a33">The baseline does not cross every control line inside the compartment. Check where the baseline sits.</span>':'')+'</div>';
  el.innerHTML=h;}
 function ctlCsv(){const g=ctlGeom();if(!g){msg("Draw the boundary and set the baseline first.");return;}
+ if(g.marks>60000){msg("Too many marks for one file ("+g.marks+"). Use the setup sheet, or check the spacing.");return;}
  const nm=(PL.name||"COMP").replace(/[^A-Za-z0-9_-]/g,""),sT=PL.st/src.geo.mpu;let t="compartment,line,row,tree,along_from_A_m,into_m,lat,lon\n";
  g.rows.forEach(r=>{r.spans.forEach(q=>{for(let j=Math.ceil(q[0]/sT);j<=Math.floor(q[1]/sT);j++){const P=stPos(r.i,j),n=stNum(r.i,j);t+=nm+","+r.label+","+(n?n.row:"")+","+(n?n.tree:"")+","+(r.i*PL.sr).toFixed(2)+","+(j*PL.st).toFixed(2)+","+P.lat.toFixed(7)+","+P.lon.toFixed(7)+"\n";}});});
  shareText("control-marks-"+nm+".csv",t,"text/csv","Control marks").then(r=>msg(r)).catch(e=>msg("Could not export: "+e.message));}
@@ -6413,12 +6428,13 @@ async function pickId(w,m){PL.msg="";let idx=null;try{idx=await ensureTextIdx();
  PL.name=best;PL.col=sampleCol(w);save();PL.msg="Selected "+best+".";ui();scheduleDraw();}
 function msg(t){const m=$("plMsg");if(m)m.textContent=t;}
 async function csv(){const f=frame(),c=cnt();if(!f||!c||c.err){msg("Draw the boundary and set the baseline first.");return;}
+ if(c.n>250000){msg("Too many stations for one file ("+c.n+"). Check the boundary and spacing.");return;}
  const m=src.geo.mpu,sR=PL.sr/m,sT=PL.st/m,ab=polyAB(f);let a0=1e18,a1=-1e18;ab.forEach(p=>{a0=Math.min(a0,p[0]);a1=Math.max(a1,p[0]);});
  const nm=(PL.name||"COMP").replace(/[^A-Za-z0-9_-]/g,"");let t="compartment,row,tree,id,lat,lon\n",rn=0;
  for(let i=Math.ceil(a0/sR);i<=Math.floor(a1/sR);i++){const a=i*sR;let tn=0,any=false;for(const s of spans(ab,a)){for(let j=Math.ceil(s[0]/sT);j<=Math.floor(s[1]/sT);j++){if(!any){rn++;any=true;}tn++;const b=j*sT,ll=src.geo.toLL(f.ax+a*f.ux+b*f.vx,f.ay+a*f.uy+b*f.vy);t+=nm+","+rn+","+tn+","+nm+"-R"+String(rn).padStart(3,"0")+"-T"+String(tn).padStart(3,"0")+","+ll.lat.toFixed(7)+","+ll.lon.toFixed(7)+"\n";}}}
  try{msg(await shareText("planting-stations-"+nm+".csv",t,"text/csv","Planting stations"));}catch(e){msg("Could not export: "+e.message);}}
 function build(){css();const box=document.createElement("div");box.id="plBox";const vb=$("viewerBox");if(!vb)return;vb.appendChild(box);PL.built=true;
- box.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const id=t.id;
+ box.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const id=t.id;try{window.__crumb&&window.__crumb("Marking: "+(id||t.dataset.sec||"button"));}catch(x){}
   if(t.dataset.s){PL.sec=t.dataset.s;pickOff();ui();return;}
   if(t.dataset.p){const p=t.dataset.p.split(",");PL.sr=+p[0];PL.st=+p[1];save();recount();ui();scheduleDraw();return;}
   if(id==="plClose"){PL.min=false;box.classList.remove("open");pickOff();$("plantBtn").classList.remove("on");scheduleDraw();return;}
