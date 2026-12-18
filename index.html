@@ -335,6 +335,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
   <button id="pdfToMeasure" class="secondary" style="display:none">Measure this page</button>
   <div class="secLbl">Options</div>
   <label class="opt"><span class="oi" data-ic="archive"></span><span class="ot"><b>Tidy up after preparing</b><small>Remove the PDF from this list once prepared</small></span><input type="checkbox" id="autoDrop"><i class="sw"></i></label>
+  <label class="opt"><span class="oi" data-ic="map"></span><span class="ot"><b>Open maps in full screen</b><small>The map fills the screen when it opens. Tap Exit to see the menus.</small></span><input type="checkbox" id="fullDef"><i class="sw"></i></label>
   <label class="opt"><span class="oi" data-ic="route"></span><span class="ot"><b>Snap to roads while driving</b><small>Keeps the dot on the nearest road. Needs the road network built for the map. Off while Marking is open.</small></span><input type="checkbox" id="snapOn"><i class="sw"></i></label>
   <label class="opt"><span class="oi" data-ic="star"></span><span class="ot"><b>Extra-sharp when zooming</b><small>Keeps a copy of the PDF; uses more memory</small></span><input type="checkbox" id="liveOn"><i class="sw"></i></label>
   <div id="sharpTime" style="font-size:12px;color:#5b6b7a;margin-top:8px">Last sharpen: not yet</div>
@@ -609,7 +610,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
 </section>
 </main>
 <div id="ovMap" style="display:none"><canvas id="ovCv"></canvas><div id="ovTop"><b>My maps on OpenStreetMap</b><button type="button" id="ovClose">Close</button></div><div id="ovZ"><button type="button" id="ovIn">+</button><button type="button" id="ovOut">&minus;</button></div><div id="ovAttr">&copy; OpenStreetMap contributors &middot; tap a map to open it</div></div>
-<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.11.20-139<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
+<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.11.20-140<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
 
 <div id="psv"><button id="psvClose" class="secondary">Close</button><button id="psvPrev" class="secondary" aria-label="Previous">&#8249;</button><img id="psvImg" alt=""><div id="psvCap"></div><div id="psvBtns"></div><button id="psvNext" class="secondary" aria-label="Next">&#8250;</button></div>
 <div id="mp"><div class="mpTop"><button id="mpCancel" class="secondary">Cancel</button><button id="mpDraw" class="secondary">Draw on it</button><button id="mpUse">Use this picture</button></div><div id="mpStage"><canvas id="mpCv"></canvas><div id="mpMsg"></div></div><div class="mpRow"><button id="mpA32" class="small secondary on">Wide</button><button id="mpA11" class="small secondary">Square</button><button id="mpA23" class="small secondary">Tall</button><label class="sl" style="flex:1;min-width:150px">Area across: <b id="mpW">500 m</b><input id="mpR" type="range" min="50" max="3000" step="50" value="500"></label></div><p class="muted" style="margin:2px 2px 0">Drag the map to move the area. Slide to make the area bigger or smaller.</p></div>
@@ -681,6 +682,7 @@ function fitScreen(){
  }catch(e){}
 }
 window.fitScreen=fitScreen;
+function fullDefault(){try{return localStorage.getItem("pscFullDef")!=="0";}catch(e){return true;}}
 function switchTab(id){
  document.querySelectorAll(".panel").forEach(s=>s.classList.toggle("active",s.id===id));
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
@@ -689,6 +691,7 @@ function switchTab(id){
  if(id==="measure")setTimeout(onViewerResize,0);
  window.scrollTo(0,0);
  if(id==="measure")[60,400,1200].forEach(t=>setTimeout(fitScreen,t));
+ if(id==="measure"&&fullDefault()){let done=false;[350,1600].forEach(t=>setTimeout(()=>{try{if(done||!src)return;const p=document.getElementById("measure");if(!p||!p.classList.contains("active"))return;done=true;if(!$("viewerBox").classList.contains("full"))setFull(true);}catch(e){}},t));}
  if(id==="home")[80,600].forEach(t=>setTimeout(()=>{try{window.__ovPrev&&window.__ovPrev();}catch(e){}},t));
 }
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)switchTab(b.dataset.tab);});
@@ -1517,6 +1520,7 @@ function setFull(on){
 $("miToggle").onclick=()=>{const b=$("miBody"),o=b.style.display==="none";b.style.display=o?"block":"none";$("miToggle").setAttribute("aria-expanded",o);$("miArrow").textContent=o?"▴":"▾";fitScreen();};
 window.addEventListener("resize",()=>{if($("viewerBox").classList.contains("full")&&src){const h=window.innerHeight,w=window.innerWidth;viewer.style.height=h+"px";viewer.style.width=w+"px";fitView();scheduleDraw();scheduleRender(60);}else{onViewerResize();setTimeout(fitScreen,50);}});
 $("fullBtn").onclick=()=>setFull(!$("viewerBox").classList.contains("full"));
+try{const fd=$("fullDef");fd.checked=fullDefault();fd.onchange=()=>{try{localStorage.setItem("pscFullDef",fd.checked?"1":"0");}catch(e){}};}catch(e){}
 document.addEventListener("fullscreenchange",()=>{try{window.__openTray&&window.__openTray(null);}catch(e){}if(!document.fullscreenElement&&$("viewerBox").classList.contains("full"))setFull(false);});
 
 /* --- my position on the map --- */
