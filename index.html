@@ -13,6 +13,7 @@
 <meta name="theme-color" content="#23784d">
 <title>PSC Field Maps</title>
 <style id="pscV141">
+#fhDest{font-size:15px;font-weight:700;color:var(--blue);margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fhDest:empty{display:none}#fhDest small{font-weight:600;color:var(--muted);font-size:12.5px}
 #ovTop{z-index:3}#ovTop .ovBtns{display:flex;gap:8px}#ovTop button#ovClose{background:#e8f0f8}
 #ovMap #ovZ{bottom:calc(140px + env(safe-area-inset-bottom));z-index:3}#ovMap #ovZ #ovMe{font-size:24px}#ovMap #ovZ #ovMe.on{background:#2f9e66;color:#fff}
 #ovMap #ovAttr{z-index:3;bottom:calc(138px + env(safe-area-inset-bottom));left:8px}
@@ -442,7 +443,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
     <div class="r3"><button id="dtUndo">Undo</button><button id="dtClear">Clear all</button><button id="dtDone" class="go">Done</button></div>
    </div>
    <div id="trkBar" style="display:none"><div class="tbHead"><span class="tbT">Record a track</span><span id="tbLive"></span><button type="button" id="tbClose" aria-label="Close">×</button></div><div class="seg2" id="tbMode"><button class="on" data-m="distance" type="button">Distance</button><button data-m="area" type="button">Area</button></div><div class="tbRead"><b id="tbVal">0 m</b><span id="tbSub"></span></div><div class="tbRow"><button type="button" id="tbStart">Start</button><button type="button" id="tbStop" class="danger" disabled>Stop</button></div><div class="tbSave" id="tbSave" style="display:none"><input id="tbName" placeholder="Name (optional)"><button type="button" id="tbSaveBtn">Save</button></div><div id="tbMsg"></div></div>
-   <div id="followHud"><div class="fhTop"><div class="fhTx"><div id="fhMain"></div><div id="fhSub"></div></div><div id="fhSpd"><b>--</b><small>km/h</small></div></div><div class="row"><button class="small" id="fhLock" style="display:none">Re-centre</button><button class="small secondary" id="fhVoice">Voice on</button><button class="small secondary" id="fhHead">Heading up</button><button class="small secondary" id="fhGm">Google Maps</button><button class="small secondary" id="fhRr">Reroute</button><button class="small danger" id="fhStop">Stop</button></div><div class="row" id="fhRrRow" style="display:none"><button class="small" id="fhBlk">Road blocked ahead</button><button class="small secondary" id="fhRecalc">Recalculate</button><button class="small secondary" id="fhRrX">Cancel</button></div><div class="row" id="fhOffRow" style="display:none"><b style="flex-basis:100%;color:#b42323">You have left the route.</b><button class="small" id="fhOffGo">Reroute from here</button><button class="small secondary" id="fhOffNo">Keep going</button></div></div>
+   <div id="followHud"><div class="fhTop"><div class="fhTx"><div id="fhDest"></div><div id="fhMain"></div><div id="fhSub"></div></div><div id="fhSpd"><b>--</b><small>km/h</small></div></div><div class="row"><button class="small" id="fhLock" style="display:none">Re-centre</button><button class="small secondary" id="fhVoice">Voice on</button><button class="small secondary" id="fhHead">Heading up</button><button class="small secondary" id="fhGm">Google Maps</button><button class="small secondary" id="fhDestBtn">Destination</button><button class="small secondary" id="fhRr">Reroute</button><button class="small danger" id="fhStop">Stop</button></div><div class="row" id="fhRrRow" style="display:none"><button class="small" id="fhBlk">Road blocked ahead</button><button class="small secondary" id="fhRecalc">Recalculate</button><button class="small secondary" id="fhRrX">Cancel</button></div><div class="row" id="fhOffRow" style="display:none"><b style="flex-basis:100%;color:#b42323">You have left the route.</b><button class="small" id="fhOffGo">Reroute from here</button><button class="small secondary" id="fhOffNo">Keep going</button></div></div>
    <div id="navStart"><div class="rbTop"><b style="font-size:17px">Start navigation</b></div><div id="nsRoute" style="color:#52627a;margin-bottom:4px"></div><div class="nvStep">Voice guidance</div><div class="row"><button class="small secondary" id="nsVoiceOn">On</button><button class="small secondary" id="nsVoiceOff">Off</button><button class="small secondary" id="nsVoiceTest">Test voice</button></div><div class="nvStep">Map direction</div><div class="row"><button class="small secondary" id="nsHeadUp">Head up</button><button class="small secondary" id="nsNorth">North up</button></div><div class="nvStep">If I leave the route</div><div class="row"><button class="small secondary" id="nsOffAsk">Ask me first</button><button class="small secondary" id="nsOffAuto">Reroute automatically</button><button class="small secondary" id="nsOffNone">Do nothing</button></div><div class="nvStep">On public / tar roads</div><div class="row"><button class="small secondary" id="nsGhAsk">Ask to open Google</button><button class="small secondary" id="nsGhSplit">Split-screen tip</button><button class="small secondary" id="nsGhAuto">Open Google automatically</button><button class="small secondary" id="nsGhOff">Stay in app</button></div><div class="row" style="margin-top:10px"><button class="small" id="nsGo">Start</button><button class="small secondary" id="nsCancel">Cancel</button></div></div>
    <div id="pinBox">
     <div class="rbTop"><b>Pins and notes</b><span><button class="small secondary" id="pnClose">Close</button></span></div>
@@ -626,7 +627,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
 </section>
 </main>
 <div id="ovMap" style="display:none"><canvas id="ovCv"></canvas><div id="ovTop"><b>My maps on OpenStreetMap</b><span class="ovBtns"><button type="button" id="ovMenu">Menu</button><button type="button" id="ovClose">Exit</button></span></div><div id="ovCards" aria-label="My maps"></div><div id="ovZ"><button type="button" id="ovMe" aria-label="My location">&#9678;</button><button type="button" id="ovIn">+</button><button type="button" id="ovOut">&minus;</button></div><div id="ovAttr">&copy; OpenStreetMap contributors &middot; tap a map to open it</div></div>
-<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.18-141<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
+<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.18-142<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
 
 <div id="psv"><button id="psvClose" class="secondary">Close</button><button id="psvPrev" class="secondary" aria-label="Previous">&#8249;</button><img id="psvImg" alt=""><div id="psvCap"></div><div id="psvBtns"></div><button id="psvNext" class="secondary" aria-label="Next">&#8250;</button></div>
 <div id="mp"><div class="mpTop"><button id="mpCancel" class="secondary">Cancel</button><button id="mpDraw" class="secondary">Draw on it</button><button id="mpUse">Use this picture</button></div><div id="mpStage"><canvas id="mpCv"></canvas><div id="mpMsg"></div></div><div class="mpRow"><button id="mpA32" class="small secondary on">Wide</button><button id="mpA11" class="small secondary">Square</button><button id="mpA23" class="small secondary">Tall</button><label class="sl" style="flex:1;min-width:150px">Area across: <b id="mpW">500 m</b><input id="mpR" type="range" min="50" max="3000" step="50" value="500"></label></div><p class="muted" style="margin:2px 2px 0">Drag the map to move the area. Slide to make the area bigger or smaller.</p></div>
@@ -3820,7 +3821,7 @@ renderNoteLib();
  $$("fhHead").onclick=()=>{if(!follow)return;follow.headingUp=!follow.headingUp;$$("fhHead").classList.toggle("on",follow.headingUp);if(!follow.headingUp)setAngle(0);};
  $$("fhHead").classList.add("on");
  viewer.addEventListener("pointerdown",()=>{if(follow&&follow.lock){follow.lock=false;$$("fhLock").style.display="inline-flex";}},true);
- function hud(a,b){$$("fhMain").innerHTML=a;$$("fhSub").textContent=b||"";}
+ function hud(a,b){$$("fhMain").innerHTML=a;$$("fhSub").textContent=b||"";try{window.__fhDest&&window.__fhDest(follow);}catch(e){}}
  window.routeFix=function(pt){
   if(!follow)return;
   const P=follow.pts,pj=proj(pt.lat,pt.lon),pp=P.map(pj);
@@ -6751,5 +6752,48 @@ window.__startHook=async()=>{
 })();
 </script>
 
+<script>
+/* ---- v142: show the destination in the navigation panel ---- */
+(()=>{
+const $=id=>document.getElementById(id);
+const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CMP=/^[A-Za-z]{1,4}\s?\d{2,4}[A-Za-z]?$/;
+async function nameOf(d){
+ let comp=null,place=null;
+ try{
+  if(typeof src!=="undefined"&&src&&src.geo){
+   const w=src.geo.toWorld(d.lat,d.lon),mpu=src.geo.mpu||1,idx=await ensureTextIdx();
+   if(idx){let bd=350;for(const it of idx){if(!CMP.test(it[0]))continue;const m=Math.hypot(it[1]-w[0],it[2]-w[1])*mpu;if(m<bd){bd=m;comp=it[0].replace(/\s/g,"").toUpperCase();}}}
+   try{if(typeof rdPlacesLoad==="function"&&typeof rdKey==="function")await rdPlacesLoad(rdKey());}catch(e){}
+   const P=(window.__places&&window.__places.list)||[];let bp=5000;
+   for(const p of P){const m=hav(d,{lat:p[2],lon:p[3]});if(m<bp){bp=m;place=p[1];}}
+  }
+ }catch(e){}
+ return {comp,place};
+}
+let cur=null;
+window.__fhDest=function(f){
+ const el=$("fhDest");if(!el||!f||!f.pts||!f.pts.length)return;cur=f;
+ const d=f.pts[f.pts.length-1],key=d.lat.toFixed(5)+","+d.lon.toFixed(5);
+ f.destKey=key;
+ const coords=d.lat.toFixed(4)+", "+d.lon.toFixed(4);
+ const paint=n=>{const nm=[n&&n.comp,n&&n.place].filter(Boolean);el.innerHTML="To <b>"+(nm.length?esc(nm.join(" · ")):"destination")+"</b> <small>"+coords+"</small>";};
+ if(f.destName){if(!el.dataset.k||el.dataset.k!==key){el.dataset.k=key;paint(f.destName);}return;}
+ if(f.destBusy)return;
+ el.dataset.k=key;paint(null);f.destBusy=true;
+ nameOf(d).then(n=>{f.destName=n;f.destBusy=false;paint(n);});
+};
+$("fhDestBtn").onclick=()=>{
+ try{
+  const follow=cur;if(!follow||!src||!src.geo)return;
+  const d=follow.pts[follow.pts.length-1],w=src.geo.toWorld(d.lat,d.lon),sz=vsize();
+  follow.lock=false;$("fhLock").style.display="inline-flex";
+  const z=Math.max(view.zoom,Math.min(sz.w,sz.h)*(src.geo.mpu||1)/600);autoFit=false;view.zoom=Math.min(z,maxZoom);
+  view.x=w[0]-sz.w/2/view.zoom;view.y=w[1]-sz.h/2/view.zoom;clampView();changed();
+ }catch(e){}
+};
+})();
+</script>
 </body>
 </html>
