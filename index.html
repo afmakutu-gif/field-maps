@@ -13,18 +13,18 @@
 <meta name="theme-color" content="#23784d">
 <title>PSC Field Maps</title>
 <style id="pscV143">
-#coordCard{display:none;position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:32;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px rgba(37,99,184,.22);font-size:13.5px;line-height:1.35}
+#coordCard{display:none;position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:32;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:0 4px 14px rgba(37,99,184,.22);font-size:12.5px;line-height:1.3}#coordCard .cS{display:block;margin-top:2px}#coordCard .cNm{font-weight:700;font-size:12.5px;color:#a35a00}#coordCard .cRow{align-items:center;margin-top:5px}#coordCard .cRow .cDec{flex:1;min-width:0}#coordCard .cTop button{padding:3px 9px;font-size:13px}
 #coordCard.open{display:block}
 #coordCard .cTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#coordCard .cDms{font-weight:700;font-size:15.5px;margin:4px 0 0;word-break:break-word}
+#coordCard .cDms{font-weight:700;font-size:14.5px;word-break:break-word}
 #coordCard .cDec{color:#5d7385;font-size:12.5px}
 #coordCard .cRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-#coordCard .cRow button,#coordCard .cTop button{padding:7px 12px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+#coordCard .cRow button,#coordCard .cTop button{padding:5px 11px;font-size:12px;border-radius:9px;white-space:nowrap}
 #coordCard .cLn{margin-top:4px}
-#coordPin{display:none;position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2.5px solid #d64545;border-radius:50%;background:rgba(214,69,69,.14);z-index:29;pointer-events:none;box-shadow:0 0 0 1.5px #fff}
+#coordPin{display:none;position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #d64545;border-radius:50%;background:rgba(214,69,69,.10);z-index:29;pointer-events:none;box-shadow:0 0 0 1.5px #fff}
 #coordPin:before,#coordPin:after{content:"";position:absolute;background:#d64545;left:50%;top:50%}
-#coordPin:before{width:2px;height:12px;margin:-6px 0 0 -1px}
-#coordPin:after{width:12px;height:2px;margin:-1px 0 0 -6px}
+#coordPin:before{width:1.5px;height:8px;margin:-4px 0 0 -.75px}
+#coordPin:after{width:8px;height:1.5px;margin:-.75px 0 0 -4px}
 #plBox .abTx{word-break:break-word}
 </style>
 <style id="pscV144">
@@ -647,7 +647,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
 </section>
 </main>
 <div id="ovMap" style="display:none"><canvas id="ovCv"></canvas><div id="ovTop"><b>My maps on OpenStreetMap</b><span class="ovBtns"><button type="button" id="ovMenu">Menu</button><button type="button" id="ovClose">Exit</button></span></div><div id="ovCards" aria-label="My maps"></div><div id="ovZ"><button type="button" id="ovMe" aria-label="My location">&#9678;</button><button type="button" id="ovIn">+</button><button type="button" id="ovOut">&minus;</button></div><div id="ovAttr">&copy; OpenStreetMap contributors &middot; tap a map to open it</div></div>
-<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.19-144<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
+<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.19-145<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
 
 <div id="psv"><button id="psvClose" class="secondary">Close</button><button id="psvPrev" class="secondary" aria-label="Previous">&#8249;</button><img id="psvImg" alt=""><div id="psvCap"></div><div id="psvBtns"></div><button id="psvNext" class="secondary" aria-label="Next">&#8250;</button></div>
 <div id="mp"><div class="mpTop"><button id="mpCancel" class="secondary">Cancel</button><button id="mpDraw" class="secondary">Draw on it</button><button id="mpUse">Use this picture</button></div><div id="mpStage"><canvas id="mpCv"></canvas><div id="mpMsg"></div></div><div class="mpRow"><button id="mpA32" class="small secondary on">Wide</button><button id="mpA11" class="small secondary">Square</button><button id="mpA23" class="small secondary">Tall</button><label class="sl" style="flex:1;min-width:150px">Area across: <b id="mpW">500 m</b><input id="mpR" type="range" min="50" max="3000" step="50" value="500"></label></div><p class="muted" style="margin:2px 2px 0">Drag the map to move the area. Slide to make the area bigger or smaller.</p></div>
@@ -6836,16 +6836,16 @@ const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[
 function lines(){
  if(!pt)return {html:"",text:""};
  const ll=pt.ll;let html="",text="PSC Field Maps point"+(pt.name?" "+pt.name:"")+"\n"+window.__dms(ll)+"\n"+dec(ll)+"\n"+link(ll);
- try{if(typeof gpsPos!=="undefined"&&gpsPos&&typeof haversine==="function"){const g=gpsPos,d=haversine({lat:g.lat,lon:g.lon},ll);html+='<div class="cLn">From you: <b>'+dm(d)+"</b>, toward "+dirW(brg({lat:g.lat,lon:g.lon},ll))+(g.acc?' <span style="color:#5d7385">(GPS about '+Math.round(g.acc)+" m)</span>":"")+"</div>";}}catch(e){}
- try{const m=window.__plAt&&window.__plAt(pt.w);if(m){let t="Marking: ";if(m.row!=null&&m.row>=1&&(m.rows==null||m.row<=m.rows)){t+="<b>row "+m.row+"</b>, "+(Math.abs(m.right)<0.05?"on the row line":dm(Math.abs(m.right))+" "+(m.right>0?"right":"left")+" of the row line");}else t+="outside the rows";
-  t+=". "+dm(m.dA)+" from A, "+dm(m.dB)+" from B.";html+='<div class="cLn">'+t+"</div>";text+="\n"+t.replace(/<[^>]+>/g,"");}}catch(e){}
+ try{if(typeof gpsPos!=="undefined"&&gpsPos&&typeof haversine==="function"){const g=gpsPos,d=haversine({lat:g.lat,lon:g.lon},ll),dr=dirW(brg({lat:g.lat,lon:g.lon},ll));html+='<span class="cS">'+dm(d)+" from you, "+dr.split(" ")[0]+"</span>";text+="\nFrom you: "+dm(d)+", toward "+dr;}}catch(e){}
+ try{const m=window.__plAt&&window.__plAt(pt.w);if(m){const inb=m.row!=null&&m.row>=1&&(m.rows==null||m.row<=m.rows);let t=inb?"Row "+m.row+", "+(Math.abs(m.right)<0.05?"on the row line":dm(Math.abs(m.right))+" "+(m.right>0?"right":"left")):"Outside the rows";
+  html+='<span class="cS"><b>'+t+"</b> \u00B7 A "+dm(m.dA)+" \u00B7 B "+dm(m.dB)+"</span>";text+="\nMarking: "+t+". "+dm(m.dA)+" from A, "+dm(m.dB)+" from B.";}}catch(e){}
  return {html,text};
 }
 function top(){try{const bar=$("vbar"),r=bar&&bar.getBoundingClientRect(),v=vb.getBoundingClientRect();let y=8;if(r&&r.height>0&&r.bottom>v.top)y=Math.max(8,r.bottom-v.top+8);card.style.top=y+"px";}catch(e){}}
 function paint(){
  if(!pt){card.classList.remove("open");return;}
  top();const L=lines();
- card.innerHTML='<div class="cTop"><b>'+esc(pt.name||"Coordinates")+'</b><button class="small secondary" id="coClose">Close</button></div><div class="cDms">'+esc(window.__dms(pt.ll))+'</div><div class="cDec">'+dec(pt.ll)+'</div>'+L.html+'<div class="cRow"><button class="small" id="coShare">Share</button><button class="small secondary" id="coCopy">Copy</button></div><div class="cLn" id="coMsg" style="color:#2f9e66"></div>';
+ card.innerHTML='<div class="cTop"><div class="cDms">'+esc(window.__dms(pt.ll))+'</div><button class="small secondary" id="coClose">\u2715</button></div>'+(pt.name?'<div class="cNm">'+esc(pt.name)+'</div>':'')+'<div class="cSum">'+L.html+'</div><div class="cRow"><span class="cDec">'+dec(pt.ll)+'</span><button class="small" id="coShare">Share</button><button class="small secondary" id="coCopy">Copy</button></div><div class="cLn" id="coMsg" style="color:#2f9e66"></div>';
  card.classList.add("open");
 }
 function msg(t){const e=$("coMsg");if(e)e.textContent=t;}
