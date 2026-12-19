@@ -12,6 +12,21 @@
 
 <meta name="theme-color" content="#23784d">
 <title>PSC Field Maps</title>
+<style id="pscV143">
+#coordCard{display:none;position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:32;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 8px 24px rgba(37,99,184,.22);font-size:13.5px;line-height:1.35}
+#coordCard.open{display:block}
+#coordCard .cTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#coordCard .cDms{font-weight:700;font-size:15.5px;margin:4px 0 0;word-break:break-word}
+#coordCard .cDec{color:#5d7385;font-size:12.5px}
+#coordCard .cRow{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#coordCard .cRow button,#coordCard .cTop button{padding:7px 12px;font-size:12.5px;border-radius:10px;white-space:nowrap}
+#coordCard .cLn{margin-top:4px}
+#coordPin{display:none;position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border:2.5px solid #d64545;border-radius:50%;background:rgba(214,69,69,.14);z-index:29;pointer-events:none;box-shadow:0 0 0 1.5px #fff}
+#coordPin:before,#coordPin:after{content:"";position:absolute;background:#d64545;left:50%;top:50%}
+#coordPin:before{width:2px;height:12px;margin:-6px 0 0 -1px}
+#coordPin:after{width:12px;height:2px;margin:-1px 0 0 -6px}
+#plBox .abTx{word-break:break-word}
+</style>
 <style id="pscV141">
 #fhDest{font-size:15px;font-weight:700;color:var(--blue);margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fhDest:empty{display:none}#fhDest small{font-weight:600;color:var(--muted);font-size:12.5px}
 #ovTop{z-index:3}#ovTop .ovBtns{display:flex;gap:8px}#ovTop button#ovClose{background:#e8f0f8}
@@ -426,7 +441,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
     <div class="vt" data-g="locate" data-t="Locate" data-i="cross" data-c="cg"><button class="vbtn" id="locateBtn">◎ Me</button><button class="vbtn" id="findBtn">Find</button><button class="vbtn" id="gmBtn">GPS tools</button></div>
     <div class="vt" data-g="travel" data-t="Travel" data-i="nav" data-c="cb"><button class="vbtn" id="navBtn">Navigate</button><button class="vbtn" id="routeBtn">Route</button><button class="vbtn" id="trkBtn">Track</button></div>
     <div class="vt" data-g="places" data-t="Places" data-i="pin" data-c="ct"><button class="vbtn" id="spotBtn">Spots</button><button class="vbtn" id="pinBtn">Pins</button></div>
-    <div class="vt" data-g="tools" data-t="Tools" data-i="ruler" data-c="cs"><button class="vbtn" id="measureBtn">Measure</button><button class="vbtn" id="drawBtn">Draw</button><button class="vbtn" id="plantBtn">Marking</button></div>
+    <div class="vt" data-g="tools" data-t="Tools" data-i="ruler" data-c="cs"><button class="vbtn" id="measureBtn">Measure</button><button class="vbtn" id="drawBtn">Draw</button><button class="vbtn" id="plantBtn">Marking</button><button class="vbtn" id="coordBtn">Coordinates</button></div>
     <div class="vt" data-g="view" data-t="View" data-i="max" data-c="cg"><button class="vbtn" id="zoomIn" data-keep="1">Zoom in</button><button class="vbtn" id="zoomOut" data-keep="1">Zoom out</button><button class="vbtn" id="zoomFit">Fit</button><button class="vbtn" id="bgBtn">Online map</button><button class="vbtn" id="fullBtn">⛶ Full</button></div>
     <div class="vt" data-g="orient" data-t="Orient" data-i="rotate" data-c="ct"><span id="rotSlot"><button class="vbtn" id="rotBtn" data-keep="1">⟳ Rotate</button><button class="vbtn" id="lockBtn" data-keep="1">Lock</button></span></div>
     <div class="vt" data-g="exit" data-t="Exit" data-i="exit" data-c="cr"><button class="vbtn" id="backBtn">Back</button><button class="vbtn" id="exitBtn">Exit</button></div>
@@ -627,7 +642,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
 </section>
 </main>
 <div id="ovMap" style="display:none"><canvas id="ovCv"></canvas><div id="ovTop"><b>My maps on OpenStreetMap</b><span class="ovBtns"><button type="button" id="ovMenu">Menu</button><button type="button" id="ovClose">Exit</button></span></div><div id="ovCards" aria-label="My maps"></div><div id="ovZ"><button type="button" id="ovMe" aria-label="My location">&#9678;</button><button type="button" id="ovIn">+</button><button type="button" id="ovOut">&minus;</button></div><div id="ovAttr">&copy; OpenStreetMap contributors &middot; tap a map to open it</div></div>
-<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.18-142<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
+<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.19-143<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
 
 <div id="psv"><button id="psvClose" class="secondary">Close</button><button id="psvPrev" class="secondary" aria-label="Previous">&#8249;</button><img id="psvImg" alt=""><div id="psvCap"></div><div id="psvBtns"></div><button id="psvNext" class="secondary" aria-label="Next">&#8250;</button></div>
 <div id="mp"><div class="mpTop"><button id="mpCancel" class="secondary">Cancel</button><button id="mpDraw" class="secondary">Draw on it</button><button id="mpUse">Use this picture</button></div><div id="mpStage"><canvas id="mpCv"></canvas><div id="mpMsg"></div></div><div class="mpRow"><button id="mpA32" class="small secondary on">Wide</button><button id="mpA11" class="small secondary">Square</button><button id="mpA23" class="small secondary">Tall</button><label class="sl" style="flex:1;min-width:150px">Area across: <b id="mpW">500 m</b><input id="mpR" type="range" min="50" max="3000" step="50" value="500"></label></div><p class="muted" style="margin:2px 2px 0">Drag the map to move the area. Slide to make the area bigger or smaller.</p></div>
@@ -6474,7 +6489,7 @@ function ui(){const box=$("plBox");if(!box)return;box.classList.toggle("min",!!P
  const c=cnt(),secs=[["c","Area"],["b","Baseline"],["g","Grid"],["f","Field"],["t","Time"],["r","Control"],["s","Steps"]];
  let h='<div class="rbTop"><b>Marking grid</b><span><button class="small secondary" id="plMin">Minimise</button> <button class="small secondary" id="plClose">Close</button></span></div><div class="secs">'+secs.map(s=>'<button type="button" class="secondary'+(PL.sec===s[0]?' on':'')+'" data-s="'+s[0]+'">'+s[1]+'</button>').join("")+'</div>';
  if(PL.sec==="c"){h+='<div class="row"><input id="plName" type="text" placeholder="Compartment ID, e.g. F023A" value="'+(PL.name||"").replace(/"/g,"")+'" style="flex:1;min-width:140px"></div><div class="row"><button class="small" id="plId">Pick compartment from map</button>'+(PL.col?'<span style="display:inline-flex;align-items:center;gap:6px;font-weight:700"><i style="width:22px;height:22px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #8aa;background:'+PL.col+'"></i>'+(PL.name||"").replace(/</g,"")+'</span>':'')+'<button class="small'+(PL.dim?'':' secondary')+'" id="plDim">Dim outside: '+(PL.dim?'on':'off')+'</button></div>'+(PL.msg?'<div class="msg">'+PL.msg+'</div>':'')+'<div class="row"><button class="small'+(PL.pick==="poly"?'':' secondary')+'" id="plDraw">'+(PL.pick==="poly"?'Tap the corners...':'Draw boundary')+'</button><button class="small secondary" id="plUndo">Undo</button><button class="small secondary" id="plClr">Clear</button></div><div class="msg">Tap each corner of the compartment on the map, in order. '+PL.poly.length+' corner'+(PL.poly.length===1?'':'s')+' set.</div>'+(c&&!c.err?'<div class="grid2"><div class="cell"><small>Area</small><span class="big">'+f1(c.ha,2)+' ha</span></div><div class="cell"><small>Horizontal, from the map</small>Planting area</div></div>':'');}
- if(PL.sec==="b"){h+='<div class="row"><button class="small'+(PL.pick==="A"?'':' secondary')+'" id="plA">'+(PL.A?'Move point A':'Set point A')+'</button><button class="small'+(PL.pick==="B"?'':' secondary')+'" id="plB">'+(PL.B?'Move point B':'Set point B')+'</button><button class="small secondary" id="plClrB">Clear baseline</button></div><div class="msg">Put the baseline along something you can find on the ground, such as a road edge or boundary. Rows run at 90 degrees from it, into the compartment.'+(frame()?' Length '+f1(frame().L*src.geo.mpu,0)+' m.':'')+'</div>'+'<div class="row"><b style="font-size:13px">Check the map against the ground</b></div><div class="msg">Stand on peg A and tap, then keep still for 30 seconds. Walk to B and do the same. The app compares the length and direction GPS measured with the map.</div><div class="row"><button class="small" id="plChkA">I am on A'+(PL.chk.A?' \u2713':'')+'</button><button class="small" id="plChkB">I am on B'+(PL.chk.B?' \u2713':'')+'</button><button class="small secondary" id="plChkClr">Clear</button></div><div class="row"><label>Tolerance <input class="n" id="plTolL" type="number" step="0.5" min="0.5" value="'+PL.tolL+'" style="width:64px"> % length</label><label><input class="n" id="plTolA" type="number" step="0.5" min="0.5" value="'+PL.tolA+'" style="width:64px"> degrees</label></div><div id="plChkInfo" class="msg"></div><div class="row"><button class="small" id="plChkApply">Apply correction</button></div>';}
+ if(PL.sec==="b"){h+='<div class="row"><button class="small'+(PL.pick==="A"?'':' secondary')+'" id="plA">'+(PL.A?'Move point A':'Set point A')+'</button><button class="small'+(PL.pick==="B"?'':' secondary')+'" id="plB">'+(PL.B?'Move point B':'Set point B')+'</button><button class="small secondary" id="plClrB">Clear baseline</button></div><div class="msg">Put the baseline along something you can find on the ground, such as a road edge or boundary. Rows run at 90 degrees from it, into the compartment.'+(frame()?' Length '+f1(frame().L*src.geo.mpu,0)+' m.':'')+'</div>'+(window.__abHtml?window.__abHtml():'')+'<div class="row"><b style="font-size:13px">Check the map against the ground</b></div><div class="msg">Stand on peg A and tap, then keep still for 30 seconds. Walk to B and do the same. The app compares the length and direction GPS measured with the map.</div><div class="row"><button class="small" id="plChkA">I am on A'+(PL.chk.A?' \u2713':'')+'</button><button class="small" id="plChkB">I am on B'+(PL.chk.B?' \u2713':'')+'</button><button class="small secondary" id="plChkClr">Clear</button></div><div class="row"><label>Tolerance <input class="n" id="plTolL" type="number" step="0.5" min="0.5" value="'+PL.tolL+'" style="width:64px"> % length</label><label><input class="n" id="plTolA" type="number" step="0.5" min="0.5" value="'+PL.tolA+'" style="width:64px"> degrees</label></div><div id="plChkInfo" class="msg"></div><div class="row"><button class="small" id="plChkApply">Apply correction</button></div>';}
  if(PL.sec==="g"){const need=[];if(PL.poly.length<3)need.push("the boundary ("+PL.poly.length+" of 3 corners)");if(!(PL.A&&PL.B))need.push("the baseline");
   if(need.length)h+='<div class="msg" style="color:#a33"><b>The grid is not drawn yet.</b> Still needed: '+need.join(" and ")+'.</div><div class="row"><button class="small" id="plGo">'+(PL.poly.length<3?'Draw boundary':'Set baseline')+'</button></div>';
   h+='<div class="row"><label>Row spacing <input class="n" id="plSr" type="number" step="0.1" min="0.5" value="'+PL.sr+'"> m</label></div><div class="row"><label>Tree spacing <input class="n" id="plSt" type="number" step="0.1" min="0.5" value="'+PL.st+'"> m</label></div><div class="row"><button class="small secondary" data-p="3,3">3 x 3</button><button class="small secondary" data-p="2.5,2.5">2.5 x 2.5</button><button class="small secondary" data-p="4,3">4 x 3</button></div><div class="row"><button class="small secondary" id="plShow">'+(PL.show?'Hide grid':'Show grid')+'</button></div>';
@@ -6551,6 +6566,8 @@ function build(){css();const box=document.createElement("div");box.id="plBox";co
   if(t.id==="plDecl"){const v=parseFloat(t.value);if(Number.isFinite(v)){PL.decl=v;try{localStorage.setItem("pscDecl",String(v));}catch(e){}}}
   if(t.id==="plSr"||t.id==="plSt"){const v=parseFloat(t.value);if(v>=0.5){if(t.id==="plSr")PL.sr=v;else PL.st=v;save();recount();scheduleDraw();const c=cnt();}}});
  box.addEventListener("change",e=>{if(e.target.id==="plSr"||e.target.id==="plSt")ui();});
+ window.__plAt=function(w){try{const f=frame();if(!f||!src||!src.geo)return null;const m=src.geo.mpu,dx=w[0]-f.ax,dy=w[1]-f.ay,a=(dx*f.ux+dy*f.uy)*m,i=Math.round(a/PL.sr),lat=a-i*PL.sr,rs=-f.vy*f.ux+f.vx*f.uy,right=lat*rs,c=cnt(),rn=(c&&!c.err&&c.r0!=null)?i-c.r0+1:null;return {dA:Math.hypot(dx,dy)*m,dB:Math.hypot(w[0]-PL.B[0],w[1]-PL.B[1])*m,row:rn,rows:(c&&!c.err)?c.rows:null,right};}catch(e){return null;}};
+ window.__plAB=function(){if(!(PL.A||PL.B)||!src||!src.geo)return null;const o={name:PL.name||""};if(PL.A)o.A=src.geo.toLL(PL.A[0],PL.A[1]);if(PL.B)o.B=src.geo.toLL(PL.B[0],PL.B[1]);const f=frame();if(f)o.len=f.L*src.geo.mpu;return o;};
  const prev=window.__rdTap;window.__rdTap=function(cx,cy){if(PL.pick&&src&&src.geo){const m=localXY(cx,cy),z=view.zoom,w=[view.x+m.x/z,view.y+m.y/z];
    if(PL.pick==="id"){PL.pick=null;pickId(w,m);ui();return true;}
    if(PL.pick==="ref"){PL.pick=null;PL.R=w.slice();PL.off=null;save();ui();scheduleDraw();return true;}
@@ -6793,6 +6810,92 @@ $("fhDestBtn").onclick=()=>{
   view.x=w[0]-sz.w/2/view.zoom;view.y=w[1]-sz.h/2/view.zoom;clampView();changed();
  }catch(e){}
 };
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const vb=$("viewerBox");if(!vb)return;
+const card=document.createElement("div");card.id="coordCard";vb.appendChild(card);
+const pin=document.createElement("div");pin.id="coordPin";vb.appendChild(pin);
+let on=false,pt=null;
+function dms1(v,p,n){const h=v>=0?p:n;v=Math.abs(v);let d=Math.floor(v),mm=(v-d)*60,m=Math.floor(mm),sec=Math.round((mm-m)*60*100)/100;if(sec>=60){sec=0;m++;}if(m>=60){m=0;d++;}return d+"\u00B0"+m+"'"+sec.toFixed(2)+'"'+h;}
+window.__dms=function(ll){return dms1(ll.lat,"N","S")+" "+dms1(ll.lon,"E","W");};
+const dec=ll=>ll.lat.toFixed(6)+", "+ll.lon.toFixed(6);
+const link=ll=>"https://maps.google.com/?q="+ll.lat.toFixed(6)+","+ll.lon.toFixed(6);
+function brg(a,b){const t=x=>x*Math.PI/180,y=Math.sin(t(b.lon-a.lon))*Math.cos(t(b.lat)),x=Math.cos(t(a.lat))*Math.sin(t(b.lat))-Math.sin(t(a.lat))*Math.cos(t(b.lat))*Math.cos(t(b.lon-a.lon));return (Math.atan2(y,x)*180/Math.PI+360)%360;}
+const pts=["N","NE","E","SE","S","SW","W","NW"];
+const dirW=b=>pts[Math.round(b/45)%8]+" ("+Math.round(b)+"\u00B0)";
+const dm=m=>m<1000?(m<10?m.toFixed(1):Math.round(m))+" m":(m/1000).toFixed(2)+" km";
+const esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function lines(){
+ if(!pt)return {html:"",text:""};
+ const ll=pt.ll;let html="",text="PSC Field Maps point\n"+window.__dms(ll)+"\n"+dec(ll)+"\n"+link(ll);
+ try{if(typeof gpsPos!=="undefined"&&gpsPos&&typeof haversine==="function"){const g=gpsPos,d=haversine({lat:g.lat,lon:g.lon},ll);html+='<div class="cLn">From you: <b>'+dm(d)+"</b>, toward "+dirW(brg({lat:g.lat,lon:g.lon},ll))+(g.acc?' <span style="color:#5d7385">(GPS about '+Math.round(g.acc)+" m)</span>":"")+"</div>";}}catch(e){}
+ try{const m=window.__plAt&&window.__plAt(pt.w);if(m){let t="Marking: ";if(m.row!=null&&m.row>=1&&(m.rows==null||m.row<=m.rows)){t+="<b>row "+m.row+"</b>, "+(Math.abs(m.right)<0.05?"on the row line":dm(Math.abs(m.right))+" "+(m.right>0?"right":"left")+" of the row line");}else t+="outside the rows";
+  t+=". "+dm(m.dA)+" from A, "+dm(m.dB)+" from B.";html+='<div class="cLn">'+t+"</div>";text+="\n"+t.replace(/<[^>]+>/g,"");}}catch(e){}
+ return {html,text};
+}
+function top(){try{const bar=$("vbar"),r=bar&&bar.getBoundingClientRect(),v=vb.getBoundingClientRect();let y=8;if(r&&r.height>0&&r.bottom>v.top)y=Math.max(8,r.bottom-v.top+8);card.style.top=y+"px";}catch(e){}}
+function paint(){
+ if(!pt){card.classList.remove("open");return;}
+ top();const L=lines();
+ card.innerHTML='<div class="cTop"><b>Coordinates</b><button class="small secondary" id="coClose">Close</button></div><div class="cDms">'+esc(window.__dms(pt.ll))+'</div><div class="cDec">'+dec(pt.ll)+'</div>'+L.html+'<div class="cRow"><button class="small" id="coShare">Share</button><button class="small secondary" id="coCopy">Copy</button></div><div class="cLn" id="coMsg" style="color:#2f9e66"></div>';
+ card.classList.add("open");
+}
+function msg(t){const e=$("coMsg");if(e)e.textContent=t;}
+async function share(text,title){
+ try{if(navigator.share){await navigator.share({text,title:title||"PSC point"});return "";}}catch(e){if(e&&e.name==="AbortError")return "";}
+ return await copy(text);
+}
+async function copy(text){
+ try{await navigator.clipboard.writeText(text);return "Copied.";}catch(e){}
+ try{const t=document.createElement("textarea");t.value=text;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();return ok?"Copied.":"Could not copy.";}catch(e){return "Could not copy.";}
+}
+function place(){
+ if(!pt||!src||!src.geo){pin.style.display="none";return;}
+ const r=vb.getBoundingClientRect(),vr=$("viewer")?$("viewer").getBoundingClientRect():r,v=vsize(),c=Math.cos(rotA),n=Math.sin(rotA);
+ const lx=(pt.w[0]-view.x)*view.zoom-v.w/2,ly=(pt.w[1]-view.y)*view.zoom-v.h/2;
+ const dx=c*lx-n*ly,dy=n*lx+c*ly,cx=vr.left+vr.width/2+dx,cy=vr.top+vr.height/2+dy;
+ const inside=cx>=vr.left&&cx<=vr.right&&cy>=vr.top&&cy<=vr.bottom;
+ pin.style.display=inside?"block":"none";pin.style.left=(cx-r.left)+"px";pin.style.top=(cy-r.top)+"px";
+}
+function setOn(v){on=v;if(on)install();else if(hook&&window.__rdTap===hook){window.__rdTap=p0;hook=null;}const b=$("coordBtn");if(b)b.classList.toggle("on",on);if(!on){pt=null;pin.style.display="none";card.classList.remove("open");}
+ else{const h=$("measureHint");if(h)h.textContent="Tap the map to read the coordinates of that spot.";if(!pt){top();card.innerHTML='<div class="cTop"><b>Coordinates</b><button class="small secondary" id="coClose">Close</button></div><div class="cLn">Tap the map where you want the coordinates.</div>';card.classList.add("open");}}}
+const b=$("coordBtn");
+if(b){const col=((b.closest&&b.closest(".vt"))||{dataset:{}}).dataset.c||"cg";b.innerHTML='<span class="i3 '+col+'">'+(window.ico?window.ico("cross"):"")+'</span><span class="lb">Coordinates</span>';
+ b.addEventListener("click",()=>{if(!src||!src.geo){const h=$("measureHint");if(h)h.textContent="Open a georeferenced map first.";return;}setOn(!on);});}
+card.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.id==="coClose"){setOn(false);return;}
+ if(t.id==="coShare"&&pt){msg(await share(lines().text,"PSC point"));return;}
+ if(t.id==="coCopy"&&pt){msg(await copy(lines().text));return;}});
+function isPicking(){const bx=$("plBox");if(!bx||!bx.classList.contains("open"))return false;const h=bx.querySelector(".rbTop b");return !!h&&/^Tap /.test(h.textContent||"");}
+let hook=null,p0=null;
+function install(){
+ if(hook&&window.__rdTap===hook)return;
+ p0=window.__rdTap;
+ hook=function(cx,cy){
+  if(on&&src&&src.geo&&!isPicking()){
+   const m=localXY(cx,cy),w=[view.x+m.x/view.zoom,view.y+m.y/view.zoom],ll=src.geo.toLL(w[0],w[1]);
+   pt={w,ll};paint();place();return true;}
+  return p0?p0(cx,cy):false;};
+ window.__rdTap=hook;
+}
+const sd=window.scheduleDraw;
+if(typeof sd==="function"){window.scheduleDraw=function(){const r=sd.apply(this,arguments);try{if(pt)place();}catch(e){}return r;};}
+window.addEventListener("resize",()=>{try{place();}catch(e){}});
+const ss=window.setSource;if(typeof ss==="function"){window.setSource=function(){try{if(on)setOn(false);}catch(e){}return ss.apply(this,arguments);};}
+/* baseline coordinates in the Marking panel */
+window.__abHtml=function(){try{const o=window.__plAB&&window.__plAB();if(!o)return "";let h='<div class="msg abTx">';
+ if(o.A)h+="<b>Point A</b> "+esc(window.__dms(o.A))+"<br><span style='color:#5d7385'>"+dec(o.A)+"</span><br>";
+ if(o.B)h+="<b>Point B</b> "+esc(window.__dms(o.B))+"<br><span style='color:#5d7385'>"+dec(o.B)+"</span>";
+ h+="</div>";return h+'<div class="row"><button class="small secondary" id="plShAB">Share A and B</button></div>';}catch(e){return "";}};
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("#plShAB");if(!t)return;
+ const o=window.__plAB&&window.__plAB();if(!o)return;let x="PSC Field Maps baseline"+(o.name?" "+o.name:"")+"\n";
+ if(o.A)x+="Point A: "+window.__dms(o.A)+"\n"+dec(o.A)+"\n"+link(o.A)+"\n";
+ if(o.B)x+="Point B: "+window.__dms(o.B)+"\n"+dec(o.B)+"\n"+link(o.B)+"\n";
+ if(o.len)x+="Baseline length: "+dm(o.len);
+ const r=await share(x.trim(),"Baseline");const m=$("plMsg");if(m&&r)m.textContent=r;},true);
 })();
 </script>
 </body>
