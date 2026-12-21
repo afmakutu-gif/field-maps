@@ -37,12 +37,13 @@
 #ovTop{z-index:3}#ovTop .ovBtns{display:flex;gap:8px}#ovTop button#ovClose{background:#e8f0f8}
 #ovMap #ovZ{bottom:calc(140px + env(safe-area-inset-bottom));z-index:3}#ovMap #ovZ #ovMe{font-size:24px}#ovMap #ovZ #ovMe.on{background:#2f9e66;color:#fff}
 #ovMap #ovAttr{z-index:3;bottom:calc(138px + env(safe-area-inset-bottom));left:8px}
-#ovCards{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;overflow-x:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(247,248,250,.94);border-top:1px solid #d3dae2;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+#ovCards{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:10px;overflow-x:auto;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(247,248,250,.94);border-top:1px solid #d3dae2;touch-action:pan-x;-webkit-overflow-scrolling:touch}
 #ovCards:empty{display:none}
-.ovCard{flex:0 0 auto;width:132px;border:1px solid #cfe0ee;border-radius:14px;background:#fff;overflow:hidden;padding:0;margin:0;color:#1d3a52;text-align:left;display:block;box-shadow:0 2px 8px rgba(37,99,184,.12)}
-.ovCard .ovTh{display:block;width:100%;height:68px;object-fit:cover;background:#dcf0e5}
-.ovCard b{display:block;padding:5px 8px 1px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ovCard small{display:block;padding:0 8px 6px;font-size:11px;color:#5d7385}.ovCard.on small{color:#23784d;font-weight:700}
+.ovCard{flex:0 0 auto;width:104px;border:0;box-shadow:none;border-radius:0;background:transparent;overflow:visible;padding:0;margin:0;color:#1d3a52;text-align:center;display:block}
+.ovCard .ovTh{display:block;width:104px;height:78px;object-fit:cover;object-position:50% 45%;background:#dcf0e5;border-radius:14px;border:1px solid rgba(31,95,168,.28);box-shadow:0 2px 6px rgba(37,99,184,.16);box-sizing:border-box}
+.ovCard.on .ovTh{border:2.5px solid #2f9e66}
+.ovCard b{display:block;padding:5px 2px 0;font-size:12px;line-height:1.2;height:30px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;text-overflow:clip}
+.ovCard small{display:none}.ovCard.on small{display:block;padding:0;font-size:10.5px;color:#23784d;font-weight:700;margin-top:-1px}
 #psvClosed{position:fixed;inset:0;z-index:999;background:#23784d;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;font-weight:700}
 #psvClosed button{background:#fff;color:#23784d}
 </style>
@@ -647,7 +648,7 @@ footer{text-align:center;color:var(--muted);padding:22px 12px;font-size:11px}
 </section>
 </main>
 <div id="ovMap" style="display:none"><canvas id="ovCv"></canvas><div id="ovTop"><b>My maps on OpenStreetMap</b><span class="ovBtns"><button type="button" id="ovMenu">Menu</button><button type="button" id="ovClose">Exit</button></span></div><div id="ovCards" aria-label="My maps"></div><div id="ovZ"><button type="button" id="ovMe" aria-label="My location">&#9678;</button><button type="button" id="ovIn">+</button><button type="button" id="ovOut">&minus;</button></div><div id="ovAttr">&copy; OpenStreetMap contributors &middot; tap a map to open it</div></div>
-<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.19-146<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
+<footer>PSC FIELD MAPS · ARNOLD MAKUTU · v2026.12.21-147<br><button type="button" id="updNow" class="secondary small" style="margin-top:8px">Update app now</button></footer>
 
 <div id="psv"><button id="psvClose" class="secondary">Close</button><button id="psvPrev" class="secondary" aria-label="Previous">&#8249;</button><img id="psvImg" alt=""><div id="psvCap"></div><div id="psvBtns"></div><button id="psvNext" class="secondary" aria-label="Next">&#8250;</button></div>
 <div id="mp"><div class="mpTop"><button id="mpCancel" class="secondary">Cancel</button><button id="mpDraw" class="secondary">Draw on it</button><button id="mpUse">Use this picture</button></div><div id="mpStage"><canvas id="mpCv"></canvas><div id="mpMsg"></div></div><div class="mpRow"><button id="mpA32" class="small secondary on">Wide</button><button id="mpA11" class="small secondary">Square</button><button id="mpA23" class="small secondary">Tall</button><label class="sl" style="flex:1;min-width:150px">Area across: <b id="mpW">500 m</b><input id="mpR" type="range" min="50" max="3000" step="50" value="500"></label></div><p class="muted" style="margin:2px 2px 0">Drag the map to move the area. Slide to make the area bigger or smaller.</p></div>
@@ -2606,6 +2607,9 @@ function autoSwitch(pos,force){
  let cv=$("ovCv"),ox=cv.getContext("2d");const imgs=new Map();let st=null,polys=[],raf=0,prev=false;
  const W=()=>cv.clientWidth,H=()=>cv.clientHeight,uv=(lat,lon)=>llTile(lat,lon,0);
  const thumbs=new Map();let thBusy=false;
+ function feather(c){const w=c.width,h=c.height,f=Math.max(8,Math.min(30,Math.round(Math.min(w,h)*0.05))),o=document.createElement("canvas");o.width=w;o.height=h;const x=o.getContext("2d");x.drawImage(c,0,0);x.globalCompositeOperation="destination-in";
+  let g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(f/w,"#000");g.addColorStop(1-f/w,"#000");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,w,h);
+  g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(f/h,"#000");g.addColorStop(1-f/h,"#000");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,w,h);return o;}
  function thumbs_go(){
   if(thBusy)return;thBusy=true;
   (async()=>{for(const p of polys){const m=p.m;if(thumbs.has(m.mapKey))continue;thumbs.set(m.mapKey,{});
@@ -2642,9 +2646,10 @@ function autoSwitch(pos,force){
   }
   polys.forEach(p=>{const P=p.c.map(q=>[sx(q[0]),sy(q[1])]);ox.beginPath();P.forEach((q,i)=>{i?ox.lineTo(q[0],q[1]):ox.moveTo(q[0],q[1]);});ox.closePath();
    const th=thumbs.get(p.m.mapKey);
-   if(th&&th.cv){ox.save();ox.clip();const tw=th.cv.width,thh=th.cv.height;ox.transform((P[1][0]-P[0][0])/tw,(P[1][1]-P[0][1])/tw,(P[3][0]-P[0][0])/thh,(P[3][1]-P[0][1])/thh,P[0][0],P[0][1]);ox.imageSmoothingQuality="high";ox.drawImage(th.cv,0,0);ox.restore();ox.beginPath();P.forEach((q,i)=>{i?ox.lineTo(q[0],q[1]):ox.moveTo(q[0],q[1]);});ox.closePath();}
-   else{ox.fillStyle="rgba(47,158,102,.28)";ox.fill();}ox.lineWidth=3;ox.strokeStyle="#1f5fa8";ox.stroke();
-   const lx=sx(Math.min(...p.c.map(q=>q[0])))+6,ly=sy(Math.min(...p.c.map(q=>q[1])))+(prev?12:18),wd=(Math.max(...p.c.map(q=>q[0]))-Math.min(...p.c.map(q=>q[0])))*256*2**st.Z-10,t=p.m.title.replace(/\.pdf.*/i,"").replace(/^Map \d+\s*/i,"");ox.font="800 "+(prev?10:13)+"px sans-serif";ox.textAlign="left";ox.lineWidth=4;ox.strokeStyle="#fff";if(wd>20){ox.strokeText(t,lx,ly,wd);ox.fillStyle="#173f5f";ox.fillText(t,lx,ly,wd);}});
+   if(th&&th.cv){if(!th.fe)th.fe=feather(th.cv);const tw=th.fe.width,thh=th.fe.height;ox.save();ox.transform((P[1][0]-P[0][0])/tw,(P[1][1]-P[0][1])/tw,(P[3][0]-P[0][0])/thh,(P[3][1]-P[0][1])/thh,P[0][0],P[0][1]);ox.imageSmoothingQuality="high";ox.drawImage(th.fe,0,0);ox.restore();}
+   else{ox.fillStyle="rgba(47,158,102,.22)";ox.fill();}
+   const x0=Math.min(...p.c.map(q=>q[0])),x1=Math.max(...p.c.map(q=>q[0])),y0=Math.min(...p.c.map(q=>q[1])),wd=(x1-x0)*256*2**st.Z,t=p.m.title.replace(/\.pdf.*/i,"").replace(/^Map \d+\s*/i,"");
+   if(wd>70){const fs=prev?9:11.5;ox.font="700 "+fs+"px sans-serif";ox.textAlign="left";const tw2=Math.min(ox.measureText(t).width,wd-24),lx=sx(x0)+10,ly=sy(y0)+10;ox.fillStyle="rgba(255,255,255,.88)";ox.beginPath();if(ox.roundRect)ox.roundRect(lx,ly,tw2+14,fs+9,(fs+9)/2);else ox.rect(lx,ly,tw2+14,fs+9);ox.fill();ox.fillStyle="#173f5f";ox.textBaseline="middle";ox.fillText(t,lx+7,ly+(fs+9)/2+0.5,tw2);ox.textBaseline="alphabetic";}});
   if(typeof gpsPos!=="undefined"&&gpsPos){const l=uv(gpsPos.lat,gpsPos.lon);ox.beginPath();ox.arc(sx(l[0]),sy(l[1]),9,0,7);ox.fillStyle="#2f9e66";ox.fill();ox.lineWidth=3.5;ox.strokeStyle="#fff";ox.stroke();}
  }
  function q(){if(!raf)raf=requestAnimationFrame(draw);}
